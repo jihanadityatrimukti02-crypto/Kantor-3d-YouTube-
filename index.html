@@ -1,4 +1,6 @@
-<
+<!DOCTYPE html>
+<html lang="id">
+<head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Kantor 3D YouTube Creator</title>
@@ -62,24 +64,59 @@
       <button id="btn-create" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-emerald-600 hover:bg-emerald-500 text-white">
         Buat Konten
       </button>
+      <button id="btn-team" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-sky-600 hover:bg-sky-500 text-white">
+        Tim &amp; Tugas
+      </button>
     </div>
   </header>
 
   <!-- Hint / Controls -->
   <div class="fixed bottom-3 left-3 z-20 glass rounded-xl px-3 py-2 text-[11px] text-slate-300 max-w-sm">
     <span class="font-semibold text-white">Orbit:</span> drag &amp; scroll.
-    <span class="font-semibold text-white">FPS:</span> klik layar (pointer lock) lalu <span class="text-sky-300">WASD</span> / panah.
+    <span class="font-semibold text-white">FPS:</span> klik layar lalu <span class="text-sky-300">WASD</span> / panah.
     Klik NPC untuk ngobrol.
   </div>
 
   <!-- NPC Toast -->
-  <div id="npc-toast" class="hidden fixed bottom-3 right-3 z-20 glass rounded-xl p-3.5 max-w-xs shadow-xl">
-    <div class="flex items-center justify-between gap-2 mb-1">
-      <div id="npc-name" class="text-xs font-bold text-sky-300">NPC</div>
+  <div id="npc-toast" class="hidden fixed bottom-3 right-3 z-20 glass rounded-xl p-4 max-w-sm w-[calc(100vw-24px)] shadow-xl space-y-2.5">
+    <div class="flex items-start justify-between gap-2">
+      <div>
+        <div id="npc-name" class="text-sm font-bold text-sky-300 leading-tight">NPC</div>
+        <div id="npc-role" class="text-[11px] text-slate-300">Bagian</div>
+      </div>
       <button id="npc-close" class="text-xs text-slate-400 hover:text-white">✕</button>
     </div>
     <p id="npc-msg" class="text-xs text-slate-200 leading-relaxed"></p>
+    <div class="rounded-lg bg-slate-900/80 border border-slate-700/80 p-2.5 space-y-1.5">
+      <div class="flex items-center justify-between text-[11px]">
+        <span class="text-slate-400 font-medium">Pekerjaan Aktif</span>
+        <span id="npc-status-badge" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/20 text-amber-300">Sedang Dikerjakan</span>
+      </div>
+      <div id="npc-task-list" class="space-y-1.5 max-h-36 overflow-y-auto scroll-thin"></div>
+    </div>
+    <div class="flex gap-1.5">
+      <button id="npc-open-team" class="flex-1 px-2.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-[11px] font-semibold">
+        Lihat Semua Tim
+      </button>
+      <button id="npc-open-kanban" class="flex-1 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[11px] font-medium">
+        Buka Alur Kerja
+      </button>
+    </div>
   </div>
+
+  <!-- Modal: Tim & Tugas -->
+  <section id="modal-team" class="hidden fixed inset-0 z-30 bg-black/60 flex items-center justify-center p-4">
+    <div class="glass w-full max-w-4xl rounded-2xl p-5 shadow-2xl space-y-4 max-h-[88vh] flex flex-col">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-base font-bold">Daftar Tim &amp; Cek Pekerjaan</h2>
+          <p class="text-[11px] text-slate-300">Klik status tugas untuk menandai selesai atau sedang dikerjakan.</p>
+        </div>
+        <button data-close="modal-team" class="text-slate-400 hover:text-white">✕</button>
+      </div>
+      <div id="team-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3 overflow-y-auto scroll-thin flex-1"></div>
+    </div>
+  </section>
 
   <!-- Modal: Dasbor YT -->
   <section id="modal-yt" class="hidden fixed inset-0 z-30 bg-black/60 flex items-center justify-center p-4">
@@ -128,29 +165,133 @@
       </div>
 
       <div id="yt-channel-title" class="text-xs text-slate-300">Channel: -</div>
+
+      <div class="border-t border-slate-700/80 pt-3 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="text-xs font-bold text-white">Pengelola &amp; Tim YT Studio</h3>
+            <p class="text-[10px] text-slate-400">Catat email tim Anda dan buka izin resmi YouTube Studio.</p>
+          </div>
+          <a href="https://studio.youtube.com" target="_blank" rel="noopener noreferrer"
+            class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[10px] font-semibold text-sky-300">
+            Buka YT Studio ↗
+          </a>
+        </div>
+
+        <div class="flex flex-wrap gap-1.5">
+          <input id="mgr-email-input" type="email" placeholder="email.tim@gmail.com"
+            class="flex-1 min-w-[160px] rounded-lg bg-slate-900/90 border border-slate-700 px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-sky-400" />
+          <select id="mgr-role-input"
+            class="rounded-lg bg-slate-900/90 border border-slate-700 px-2 py-1.5 text-xs text-white">
+            <option value="Pengelola">Pengelola</option>
+            <option value="Editor">Editor</option>
+            <option value="Peninjau">Peninjau</option>
+          </select>
+          <button id="btn-add-mgr"
+            class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold">
+            Tambah
+          </button>
+        </div>
+
+        <div id="mgr-list" class="space-y-1.5 max-h-28 overflow-y-auto scroll-thin"></div>
+        <div class="text-[10px] text-amber-300/90 leading-relaxed">
+          Catatan: Undangan resmi tetap harus dilakukan di <b>YouTube Studio → Setelan → Izin → Undang</b>, dan email juga wajib masuk <b>Test users</b> di Google Cloud Console selama mode Testing.
+        </div>
+      </div>
     </div>
   </section>
 
-  <!-- Modal: Alur Kerja (Kanban) -->
-  <section id="modal-kanban" class="hidden fixed inset-0 z-30 bg-black/60 flex items-center justify-center p-4">
-    <div class="glass w-full max-w-4xl rounded-2xl p-5 shadow-2xl space-y-4 max-h-[88vh] flex flex-col">
+  <!-- Modal: Upload ke YouTube -->
+  <section id="modal-upload" class="hidden fixed inset-0 z-40 bg-black/70 flex items-center justify-center p-4">
+    <div class="glass w-full max-w-lg rounded-2xl p-5 shadow-2xl space-y-4">
       <div class="flex items-center justify-between">
-        <h2 class="text-base font-bold">Alur Kerja Konten (Kanban)</h2>
-        <button data-close="modal-kanban" class="text-slate-400 hover:text-white">✕</button>
+        <div>
+          <h2 class="text-base font-bold">Upload Video ke YouTube</h2>
+          <p class="text-[11px] text-slate-300">Unggah konten yang sudah selesai langsung lewat YouTube Data API v3.</p>
+        </div>
+        <button data-close="modal-upload" class="text-slate-400 hover:text-white">✕</button>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-3 overflow-y-auto scroll-thin flex-1">
-        <div class="rounded-xl bg-slate-900/75 border border-slate-800 p-3 space-y-2">
-          <div class="text-xs font-bold text-amber-300">IDE</div>
-          <div id="col-IDE" class="space-y-2"></div>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs text-slate-300 mb-1">Judul Video</label>
+          <input id="upload-title" type="text"
+            class="w-full rounded-lg bg-slate-900/90 border border-slate-700 px-3 py-2 text-xs text-white focus:outline-none focus:border-rose-400" />
         </div>
-        <div class="rounded-xl bg-slate-900/75 border border-slate-800 p-3 space-y-2">
-          <div class="text-xs font-bold text-sky-300">PRODUKSI</div>
-          <div id="col-PRODUKSI" class="space-y-2"></div>
+        <div>
+          <label class="block text-xs text-slate-300 mb-1">Deskripsi</label>
+          <textarea id="upload-desc" rows="3"
+            class="w-full rounded-lg bg-slate-900/90 border border-slate-700 p-2.5 text-xs text-slate-100 scroll-thin"></textarea>
         </div>
-        <div class="rounded-xl bg-slate-900/75 border border-slate-800 p-3 space-y-2">
-          <div class="text-xs font-bold text-emerald-300">PENJADWALAN</div>
-          <div id="col-PENJADWALAN" class="space-y-2"></div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs text-slate-300 mb-1">Privasi</label>
+            <select id="upload-privacy"
+              class="w-full rounded-lg bg-slate-900/90 border border-slate-700 px-3 py-2 text-xs text-white">
+              <option value="unlisted">Tidak Publik (Unlisted)</option>
+              <option value="private">Pribadi (Private)</option>
+              <option value="public">Publik (Public)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs text-slate-300 mb-1">File Video (.mp4 / .mov)</label>
+            <input id="upload-file" type="file" accept="video/*"
+              class="w-full text-[11px] text-slate-300 file:mr-2 file:py-1.5 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-semibold file:bg-slate-700 file:text-white hover:file:bg-slate-600" />
+          </div>
+        </div>
+        <div id="upload-status" class="text-xs text-amber-300">Status: Pilih file video dan pastikan sudah login OAuth.</div>
+        <div class="flex flex-wrap gap-2 pt-1">
+          <button id="btn-do-upload" class="flex-1 px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-500 text-xs font-semibold">
+            Mulai Upload ke YouTube
+          </button>
+          <button id="btn-upload-login" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-medium">
+            Buka Dasbor YT
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Modal: Review Video Editor -->
+  <section id="modal-review" class="hidden fixed inset-0 z-40 bg-black/70 flex items-center justify-center p-4">
+    <div class="glass w-full max-w-2xl rounded-2xl p-5 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto scroll-thin">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-base font-bold">Review Video Editor</h2>
+          <p id="review-subtitle" class="text-[11px] text-slate-300">Cek hasil edit dari Nadia (Video Editor) sebelum masuk penjadwalan.</p>
+        </div>
+        <button data-close="modal-review" class="text-slate-400 hover:text-white">✕</button>
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs text-slate-300 mb-1">Pilih File Video Hasil Edit (.mp4 / .mov)</label>
+          <input id="review-file" type="file" accept="video/*"
+            class="w-full text-[11px] text-slate-300 file:mr-2 file:py-1.5 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-semibold file:bg-purple-600 file:text-white hover:file:bg-purple-500" />
+        </div>
+
+        <div class="rounded-xl bg-black/80 border border-slate-700 overflow-hidden aspect-video flex items-center justify-center">
+          <video id="review-video-player" controls class="hidden w-full h-full object-contain"></video>
+          <div id="review-placeholder" class="text-xs text-slate-400 px-4 text-center">
+            Belum ada file video dipilih. Pilih file untuk memutar preview di sini.
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs text-slate-300 mb-1">Catatan Revisi / Komentar untuk Editor</label>
+          <textarea id="review-notes" rows="3" placeholder="Contoh: Cut detik 00:05 terlalu lama, besarkan volume musik latar..."
+            class="w-full rounded-lg bg-slate-900/90 border border-slate-700 p-2.5 text-xs text-slate-100 scroll-thin"></textarea>
+        </div>
+
+        <div id="review-status" class="text-xs text-amber-300">Status: Menunggu review</div>
+
+        <div class="flex flex-wrap gap-2 pt-1">
+          <button id="btn-review-revision" class="flex-1 px-4 py-2 rounded-lg bg-amber-600 hover:bg-amber-500 text-xs font-semibold">
+            Minta Revisi (Simpan Catatan)
+          </button>
+          <button id="btn-review-approve" class="flex-1 px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold">
+            Setujui → PENJADWALAN
+          </button>
         </div>
       </div>
     </div>
@@ -184,6 +325,33 @@
     </div>
   </section>
 
+  <!-- Modal: Alur Kerja (Kanban) -->
+  <section id="modal-kanban" class="hidden fixed inset-0 z-30 bg-black/60 flex items-center justify-center p-4">
+    <div class="glass w-full max-w-4xl rounded-2xl p-5 shadow-2xl space-y-4 max-h-[88vh] flex flex-col">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-base font-bold">Alur Kerja Konten (Kanban)</h2>
+          <p class="text-[11px] text-slate-300">Kelola progres dari IDE, Review Video di PRODUKSI, hingga Upload di PENJADWALAN.</p>
+        </div>
+        <button data-close="modal-kanban" class="text-slate-400 hover:text-white">✕</button>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3 overflow-y-auto scroll-thin flex-1">
+        <div class="rounded-xl bg-slate-900/80 border border-slate-700/80 p-3 space-y-2">
+          <div class="text-xs font-bold text-amber-300 tracking-wide">IDE</div>
+          <div id="col-IDE" class="space-y-2"></div>
+        </div>
+        <div class="rounded-xl bg-slate-900/80 border border-slate-700/80 p-3 space-y-2">
+          <div class="text-xs font-bold text-sky-300 tracking-wide">PRODUKSI</div>
+          <div id="col-PRODUKSI" class="space-y-2"></div>
+        </div>
+        <div class="rounded-xl bg-slate-900/80 border border-slate-700/80 p-3 space-y-2">
+          <div class="text-xs font-bold text-emerald-300 tracking-wide">PENJADWALAN</div>
+          <div id="col-PENJADWALAN" class="space-y-2"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <script type="module">
     import * as THREE from 'three';
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -191,12 +359,13 @@
     // --- State & Storage ---
     const STORAGE_KEYS = {
       clientId: 'yt3d_oauth_client_id',
-      kanban: 'yt3d_kanban_items_v1'
+      kanban: 'yt3d_kanban_items_v1',
+      managers: 'yt3d_studio_managers_v1'
     };
 
     let accessToken = null;
     let tokenClient = null;
-    let cameraMode = 'orbit'; // 'orbit' | 'fps'
+    let cameraMode = 'orbit';
 
     const defaultKanban = [
       { id: 'k1', title: 'Riset topik Shorts mingguan', hook: '3 kesalahan editing yang bikin retensi turun', stage: 'IDE' },
@@ -216,7 +385,9 @@
     }
 
     function saveKanban() {
-      localStorage.setItem(STORAGE_KEYS.kanban, JSON.stringify(kanbanItems));
+      try {
+        localStorage.setItem(STORAGE_KEYS.kanban, JSON.stringify(kanbanItems));
+      } catch {}
       renderKanban();
     }
 
@@ -266,7 +437,7 @@
       { name: 'Studio Shooting', x: 0, z: -9, color: '#f43f5e' },
       { name: 'Editing Bay', x: 15, z: -9, color: '#a855f7' },
       { name: 'Ruang Riset & SEO', x: -15, z: 9, color: '#eab308' },
-      { name: ' Ruang Rapat Konten', x: 0, z: 9, color: '#10b981' },
+      { name: 'Ruang Rapat Konten', x: 0, z: 9, color: '#10b981' },
       { name: 'Lounge & Kopi', x: 15, z: 9, color: '#fb923c' }
     ];
 
@@ -293,51 +464,354 @@
       );
       monitor.position.set(z.x, 1.35, z.z - 1.65);
       scene.add(monitor);
+
+      // Keyboard & Mouse di atas meja
+      const keyboard = new THREE.Mesh(
+        new THREE.BoxGeometry(1.1, 0.06, 0.36),
+        new THREE.MeshStandardMaterial({ color: '#0f172a', roughness: 0.4 })
+      );
+      keyboard.position.set(z.x - 0.1, 0.93, z.z - 1.0);
+      scene.add(keyboard);
+
+      const mouse = new THREE.Mesh(
+        new THREE.BoxGeometry(0.18, 0.06, 0.28),
+        new THREE.MeshStandardMaterial({ color: '#334155', roughness: 0.35 })
+      );
+      mouse.position.set(z.x + 0.72, 0.93, z.z - 1.0);
+      scene.add(mouse);
+
+      // Kursi kantor (tempat duduk)
+      const chairGroup = new THREE.Group();
+      const chairMat = new THREE.MeshStandardMaterial({ color: '#1e293b', roughness: 0.65 });
+      const legMat = new THREE.MeshStandardMaterial({ color: '#475569', metalness: 0.5, roughness: 0.4 });
+
+      const chairBase = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.32, 0.45, 10), legMat);
+      chairBase.position.y = 0.22;
+      chairGroup.add(chairBase);
+
+      const seat = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.16, 0.95), chairMat);
+      seat.position.y = 0.48;
+      seat.castShadow = true;
+      seat.receiveShadow = true;
+      chairGroup.add(seat);
+
+      const backrest = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.95, 0.16), chairMat);
+      backrest.position.set(0, 0.98, 0.42);
+      backrest.castShadow = true;
+      chairGroup.add(backrest);
+
+      chairGroup.position.set(z.x, 0, z.z - 0.15);
+      scene.add(chairGroup);
     });
 
-    // NPCs (AI Employees)
+    // NPCs (Roblox-style Blocky Avatars)
     const npcData = [
-      { name: 'Maya (Produser)', x: -15, z: -6.8, color: '#38bdf8', msg: 'Cek Alur Kerja untuk menyetujui video dari IDE ke PRODUKSI.' },
-      { name: 'Raka (Director)', x: 0, z: -6.8, color: '#f43f5e', msg: 'Pastikan key light menyala dan audio tidak clipping sebelum take.' },
-      { name: 'Nadia (Editor)', x: 15, z: -6.8, color: '#a855f7', msg: 'Cut 3 detik pertama paling menentukan retensi Shorts.' },
-      { name: 'Bima (Analis YT)', x: -15, z: 11.2, color: '#eab308', msg: 'Buka Dasbor YT lalu login Google OAuth untuk melihat statistik real.' },
-      { name: 'Sinta (Scriptwriter)', x: 0, z: 11.2, color: '#10b981', msg: 'Pakai menu Buat Konten untuk meracik hook & tag cepat.' }
+      {
+        id: 'maya',
+        name: 'Maya',
+        role: 'Produser Konten',
+        zone: 'Ruang Utama',
+        x: -15, z: -9.15, color: '#38bdf8', skin: '#f1c27d', pants: '#1e293b', hair: '#1e1b4b',
+        msg: 'Cek Alur Kerja untuk menyetujui video dari IDE ke PRODUKSI.',
+        tasks: [
+          { id: 't1', title: 'Review ide video mingguan', done: true },
+          { id: 't2', title: 'Setujui jadwal rilis Shorts', done: false }
+        ]
+      },
+      {
+        id: 'raka',
+        name: 'Raka',
+        role: 'Director & Kamera',
+        zone: 'Studio Shooting',
+        x: 0, z: -9.15, color: '#f43f5e', skin: '#e0ac69', pants: '#0f172a', hair: '#451a03',
+        msg: 'Pastikan key light menyala dan audio tidak clipping sebelum take.',
+        tasks: [
+          { id: 't3', title: 'Setting key light & mikrofon', done: true },
+          { id: 't4', title: 'Take B-Roll meja studio', done: false }
+        ]
+      },
+      {
+        id: 'nadia',
+        name: 'Nadia',
+        role: 'Video Editor',
+        zone: 'Editing Bay',
+        x: 15, z: -9.15, color: '#a855f7', skin: '#ffdbac', pants: '#334155', hair: '#7c2d12',
+        msg: 'Cut 3 detik pertama paling menentukan retensi Shorts.',
+        tasks: [
+          { id: 't5', title: 'Rough cut video utama', done: true },
+          { id: 't6', title: 'Color grading & subtitle', done: false }
+        ]
+      },
+      {
+        id: 'bima',
+        name: 'Bima',
+        role: 'Analis & SEO YouTube',
+        zone: 'Ruang Riset & SEO',
+        x: -15, z: 8.85, color: '#eab308', skin: '#c68642', pants: '#1e293b', hair: '#09090b',
+        msg: 'Buka Dasbor YT lalu login Google OAuth untuk melihat statistik real.',
+        tasks: [
+          { id: 't7', title: 'Riset keyword & tag kompetitor', done: false },
+          { id: 't8', title: 'Evaluasi CTR thumbnail minggu lalu', done: true }
+        ]
+      },
+      {
+        id: 'sinta',
+        name: 'Sinta',
+        role: 'Scriptwriter',
+        zone: 'Ruang Rapat Konten',
+        x: 0, z: 8.85, color: '#10b981', skin: '#f1c27d', pants: '#1e3a8a', hair: '#78350f',
+        msg: 'Pakai menu Buat Konten untuk meracik hook & tag cepat.',
+        tasks: [
+          { id: 't9', title: 'Tulis 3 opsi hook pembuka', done: true },
+          { id: 't10', title: 'Susun naskah CTA penutup', done: false }
+        ]
+      }
     ];
 
     const npcMeshes = [];
-    npcData.forEach((n) => {
+    const npcGroups = [];
+    let selectedNpcId = null;
+
+    function createNameTagSprite(name, role, accentColor) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 512;
+      canvas.height = 140;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+      ctx.strokeStyle = accentColor;
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.roundRect(16, 16, 480, 108, 28);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = 'bold 42px ui-sans-serif, system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(name, 256, 66);
+
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = '600 28px ui-sans-serif, system-ui, sans-serif';
+      ctx.fillText(role, 256, 104);
+
+      const texture = new THREE.CanvasTexture(canvas);
+      const material = new THREE.SpriteMaterial({ map: texture, transparent: true, depthTest: false });
+      const sprite = new THREE.Sprite(material);
+      sprite.scale.set(3.2, 0.88, 1);
+      sprite.position.set(0, 3.35, 0);
+      sprite.renderOrder = 10;
+      return sprite;
+    }
+
+    function createRobloxAvatar(n, idx) {
       const group = new THREE.Group();
-      const body = new THREE.Mesh(
-        new THREE.CapsuleGeometry(0.42, 1.0, 6, 12),
-        new THREE.MeshStandardMaterial({ color: n.color, roughness: 0.4 })
-      );
-      body.position.y = 1.0;
-      body.castShadow = true;
-      group.add(body);
+      const skinMat = new THREE.MeshStandardMaterial({ color: n.skin, roughness: 0.55 });
+      const shirtMat = new THREE.MeshStandardMaterial({ color: n.color, roughness: 0.5 });
+      const pantsMat = new THREE.MeshStandardMaterial({ color: n.pants, roughness: 0.65 });
+      const hairMat = new THREE.MeshStandardMaterial({ color: n.hair, roughness: 0.7 });
+      const eyeMat = new THREE.MeshStandardMaterial({ color: '#0f172a', roughness: 0.3 });
 
-      const head = new THREE.Mesh(
-        new THREE.SphereGeometry(0.35, 16, 16),
-        new THREE.MeshStandardMaterial({ color: '#f8fafc', roughness: 0.3 })
-      );
-      head.position.y = 1.95;
-      group.add(head);
+      const leftLegPivot = new THREE.Group();
+      leftLegPivot.position.set(-0.22, 0.9, 0);
+      const leftLeg = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.9, 0.42), pantsMat);
+      leftLeg.position.y = -0.45;
+      leftLeg.castShadow = true;
+      leftLegPivot.add(leftLeg);
+      group.add(leftLegPivot);
 
-      group.position.set(n.x, 0, n.z);
-      group.userData = n;
+      const rightLegPivot = new THREE.Group();
+      rightLegPivot.position.set(0.22, 0.9, 0);
+      const rightLeg = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.9, 0.42), pantsMat);
+      rightLeg.position.y = -0.45;
+      rightLeg.castShadow = true;
+      rightLegPivot.add(rightLeg);
+      group.add(rightLegPivot);
+
+      const torso = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.95, 0.46), shirtMat);
+      torso.position.y = 1.38;
+      torso.castShadow = true;
+      group.add(torso);
+
+      const leftArmPivot = new THREE.Group();
+      leftArmPivot.position.set(-0.64, 1.8, 0);
+      const leftArm = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.88, 0.38), shirtMat);
+      leftArm.position.y = -0.4;
+      leftArm.castShadow = true;
+      leftArmPivot.add(leftArm);
+      const leftHand = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.24, 0.34), skinMat);
+      leftHand.position.y = -0.82;
+      leftArmPivot.add(leftHand);
+      group.add(leftArmPivot);
+
+      const rightArmPivot = new THREE.Group();
+      rightArmPivot.position.set(0.64, 1.8, 0);
+      const rightArm = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.88, 0.38), shirtMat);
+      rightArm.position.y = -0.4;
+      rightArm.castShadow = true;
+      rightArmPivot.add(rightArm);
+      const rightHand = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.24, 0.34), skinMat);
+      rightHand.position.y = -0.82;
+      rightArmPivot.add(rightHand);
+      group.add(rightArmPivot);
+
+      const headPivot = new THREE.Group();
+      headPivot.position.set(0, 1.9, 0);
+      const head = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.62, 16), skinMat);
+      head.position.y = 0.31;
+      head.castShadow = true;
+      headPivot.add(head);
+
+      const hairTop = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.24, 0.76), hairMat);
+      hairTop.position.set(0, 0.6, -0.02);
+      hairTop.castShadow = true;
+      headPivot.add(hairTop);
+
+      const hairBack = new THREE.Mesh(new THREE.BoxGeometry(0.74, 0.45, 0.22), hairMat);
+      hairBack.position.set(0, 0.36, -0.28);
+      headPivot.add(hairBack);
+
+      const eyeL = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.11, 0.04), eyeMat);
+      eyeL.position.set(-0.12, 0.36, 0.33);
+      const eyeR = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.11, 0.04), eyeMat);
+      eyeR.position.set(0.12, 0.36, 0.33);
+      const smile = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.045, 0.04), eyeMat);
+      smile.position.set(0, 0.18, 0.33);
+      headPivot.add(eyeL, eyeR, smile);
+
+      group.add(headPivot);
+
+      // Label nama & bagian di atas kepala NPC
+      const nameTag = createNameTagSprite(n.name, n.role, n.color);
+      group.add(nameTag);
+
+      // Posisi duduk di kursi menghadap meja & monitor
+      group.position.set(n.x, -0.34, n.z);
+      group.rotation.y = Math.PI;
+      leftLegPivot.rotation.x = -Math.PI / 2;
+      rightLegPivot.rotation.x = -Math.PI / 2;
+      leftArmPivot.rotation.x = -1.1;
+      rightArmPivot.rotation.x = -1.1;
+
+      group.userData = {
+        ...n,
+        phase: idx * 1.4,
+        baseY: -0.34,
+        leftArmPivot,
+        rightArmPivot,
+        leftLegPivot,
+        rightLegPivot,
+        headPivot
+      };
+
       scene.add(group);
-      npcMeshes.push(body, head);
-    });
+      npcGroups.push(group);
+      group.traverse((child) => {
+        if (child.isMesh) {
+          child.userData.npcRoot = group;
+          npcMeshes.push(child);
+        }
+      });
+    }
+
+    npcData.forEach((n, idx) => createRobloxAvatar(n, idx));
 
     // Raycaster for NPC click
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
     const toast = document.getElementById('npc-toast');
     const toastName = document.getElementById('npc-name');
+    const toastRole = document.getElementById('npc-role');
     const toastMsg = document.getElementById('npc-msg');
+    const toastTaskList = document.getElementById('npc-task-list');
+    const toastStatusBadge = document.getElementById('npc-status-badge');
+
+    function renderNpcToast(npc) {
+      selectedNpcId = npc.id;
+      toastName.textContent = npc.name;
+      toastRole.textContent = `${npc.role} • ${npc.zone}`;
+      toastMsg.textContent = npc.msg;
+
+      const doneCount = npc.tasks.filter((t) => t.done).length;
+      const allDone = doneCount === npc.tasks.length && npc.tasks.length > 0;
+      toastStatusBadge.textContent = allDone ? 'Selesai Semua' : `${doneCount}/${npc.tasks.length} Selesai`;
+      toastStatusBadge.className = allDone
+        ? 'px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/20 text-emerald-300'
+        : 'px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/20 text-amber-300';
+
+      toastTaskList.innerHTML = '';
+      npc.tasks.forEach((task) => {
+        const row = document.createElement('button');
+        row.className = 'w-full flex items-center justify-between gap-2 text-left rounded-md px-2 py-1.5 bg-slate-800/80 hover:bg-slate-700/80 text-[11px]';
+        row.innerHTML = `
+          <span class="${task.done ? 'line-through text-slate-400' : 'text-slate-100'}">${escapeHtml(task.title)}</span>
+          <span class="shrink-0 text-[10px] font-semibold ${task.done ? 'text-emerald-300' : 'text-amber-300'}">${task.done ? '✓' : 'Proses'}</span>
+        `;
+        row.addEventListener('click', () => {
+          task.done = !task.done;
+          renderNpcToast(npc);
+          renderTeamModal();
+        });
+        toastTaskList.appendChild(row);
+      });
+
+      toast.classList.remove('hidden');
+    }
+
+    function renderTeamModal() {
+      const gridEl = document.getElementById('team-grid');
+      if (!gridEl) return;
+      gridEl.innerHTML = '';
+
+      npcData.forEach((npc) => {
+        const doneCount = npc.tasks.filter((t) => t.done).length;
+        const card = document.createElement('div');
+        card.className = 'rounded-xl bg-slate-900/80 border border-slate-700/80 p-3.5 space-y-2.5';
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="text-sm font-bold text-white flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full" style="background:${npc.color}"></span>
+                ${escapeHtml(npc.name)}
+              </div>
+              <div class="text-[11px] text-slate-300">${escapeHtml(npc.role)} • ${escapeHtml(npc.zone)}</div>
+            </div>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-800 text-sky-300">${doneCount}/${npc.tasks.length} Selesai</span>
+          </div>
+          <div class="space-y-1.5" data-tasks-for="${npc.id}"></div>
+        `;
+
+        const taskWrap = card.querySelector(`[data-tasks-for="${npc.id}"]`);
+        npc.tasks.forEach((task) => {
+          const btn = document.createElement('button');
+          btn.className = 'w-full flex items-center justify-between gap-2 text-left rounded-lg px-2.5 py-1.5 bg-slate-800/80 hover:bg-slate-700/80 text-xs';
+          btn.innerHTML = `
+            <span class="${task.done ? 'line-through text-slate-400' : 'text-slate-100'}">${escapeHtml(task.title)}</span>
+            <span class="shrink-0 text-[10px] font-semibold ${task.done ? 'text-emerald-300' : 'text-amber-300'}">${task.done ? 'Selesai' : 'Dikerjakan'}</span>
+          `;
+          btn.addEventListener('click', () => {
+            task.done = !task.done;
+            renderTeamModal();
+            if (selectedNpcId === npc.id) renderNpcToast(npc);
+          });
+          taskWrap.appendChild(btn);
+        });
+
+        gridEl.appendChild(card);
+      });
+    }
 
     document.getElementById('npc-close').addEventListener('click', () => toast.classList.add('hidden'));
+    document.getElementById('npc-open-team').addEventListener('click', () => {
+      renderTeamModal();
+      openModal('modal-team');
+    });
+    document.getElementById('npc-open-kanban').addEventListener('click', () => {
+      renderKanban();
+      openModal('modal-kanban');
+    });
 
-    // FPS Controls (WASD + Pointer Lock)
+    // FPS Controls
     const keys = {};
     let yaw = 0;
     let pitch = -0.12;
@@ -352,10 +826,9 @@
       raycaster.setFromCamera(pointer, camera);
       const hits = raycaster.intersectObjects(npcMeshes, false);
       if (hits.length > 0) {
-        const data = hits[0].object.parent.userData;
-        toastName.textContent = data.name;
-        toastMsg.textContent = data.msg;
-        toast.classList.remove('hidden');
+        const root = hits[0].object.userData.npcRoot || hits[0].object.parent;
+        const npc = npcData.find((x) => x.id === root.userData.id) || root.userData;
+        renderNpcToast(npc);
         return;
       }
 
@@ -396,6 +869,7 @@
     document.getElementById('btn-yt').addEventListener('click', () => openModal('modal-yt'));
     document.getElementById('btn-kanban').addEventListener('click', () => { renderKanban(); openModal('modal-kanban'); });
     document.getElementById('btn-create').addEventListener('click', () => openModal('modal-create'));
+    document.getElementById('btn-team').addEventListener('click', () => { renderTeamModal(); openModal('modal-team'); });
     document.querySelectorAll('[data-close]').forEach((btn) => {
       btn.addEventListener('click', () => closeModal(btn.dataset.close));
     });
@@ -404,6 +878,7 @@
     function renderKanban() {
       ['IDE', 'PRODUKSI', 'PENJADWALAN'].forEach((stage) => {
         const el = document.getElementById(`col-${stage}`);
+        if (!el) return;
         el.innerHTML = '';
         kanbanItems.filter((item) => item.stage === stage).forEach((item) => {
           const card = document.createElement('div');
@@ -412,10 +887,18 @@
           card.innerHTML = `
             <div class="text-xs font-semibold text-white">${escapeHtml(item.title)}</div>
             <div class="text-[11px] text-slate-300">${escapeHtml(item.hook)}</div>
-            <div class="flex items-center justify-between pt-1">
-              ${nextStage
-                ? `<button data-move="${item.id}" data-to="${nextStage}" class="text-[10px] px-2 py-1 rounded bg-sky-600 hover:bg-sky-500">Setujui → ${nextStage}</button>`
-                : `<span class="text-[10px] text-emerald-300 font-medium">Siap Tayang</span>`
+            ${item.reviewNote ? `<div class="text-[10px] text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded px-2 py-1">Revisi: ${escapeHtml(item.reviewNote)}</div>` : ''}
+            <div class="flex flex-wrap items-center justify-between gap-1.5 pt-1">
+              ${stage === 'PRODUKSI'
+                ? `<div class="flex gap-1.5">
+                    <button data-review="${item.id}" class="text-[10px] px-2 py-1 rounded bg-purple-600 hover:bg-purple-500 font-semibold">Review Video</button>
+                    <button data-move="${item.id}" data-to="${nextStage}" class="text-[10px] px-2 py-1 rounded bg-sky-600 hover:bg-sky-500">Setujui → ${nextStage}</button>
+                   </div>`
+                : nextStage
+                  ? `<button data-move="${item.id}" data-to="${nextStage}" class="text-[10px] px-2 py-1 rounded bg-sky-600 hover:bg-sky-500">Setujui → ${nextStage}</button>`
+                  : item.uploaded
+                    ? `<span class="text-[10px] text-emerald-300 font-semibold">✓ Terupload</span>`
+                    : `<button data-upload="${item.id}" class="text-[10px] px-2 py-1 rounded bg-rose-600 hover:bg-rose-500 font-semibold">Upload ke YouTube</button>`
               }
               <button data-del="${item.id}" class="text-[10px] text-slate-400 hover:text-rose-400">Hapus</button>
             </div>
@@ -431,6 +914,20 @@
             target.stage = btn.dataset.to;
             saveKanban();
           }
+        });
+      });
+
+      document.querySelectorAll('[data-review]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = kanbanItems.find((x) => x.id === btn.dataset.review);
+          if (target) openReviewModal(target);
+        });
+      });
+
+      document.querySelectorAll('[data-upload]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = kanbanItems.find((x) => x.id === btn.dataset.upload);
+          if (target) openUploadModal(target);
         });
       });
 
@@ -478,11 +975,143 @@
     // --- YouTube Data API v3 & Google OAuth ---
     const clientIdInput = document.getElementById('client-id-input');
     const ytStatus = document.getElementById('yt-status');
-    clientIdInput.value = localStorage.getItem(STORAGE_KEYS.clientId) || '';
+    let currentUploadItemId = null;
+    let currentReviewItemId = null;
+    let reviewVideoUrl = null;
+    try {
+      clientIdInput.value = localStorage.getItem(STORAGE_KEYS.clientId) || '';
+    } catch {}
+
+    function openReviewModal(item) {
+      currentReviewItemId = item.id;
+      document.getElementById('review-subtitle').textContent = `Video: ${item.title}`;
+      document.getElementById('review-notes').value = item.reviewNote || '';
+      document.getElementById('review-status').textContent = item.reviewNote
+        ? 'Status: Ada catatan revisi sebelumnya.'
+        : 'Status: Menunggu review.';
+      document.getElementById('review-file').value = '';
+      const player = document.getElementById('review-video-player');
+      const placeholder = document.getElementById('review-placeholder');
+      if (reviewVideoUrl) {
+        URL.revokeObjectURL(reviewVideoUrl);
+        reviewVideoUrl = null;
+      }
+      player.classList.add('hidden');
+      player.removeAttribute('src');
+      placeholder.classList.remove('hidden');
+      openModal('modal-review');
+    }
+
+    document.getElementById('review-file').addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      const player = document.getElementById('review-video-player');
+      const placeholder = document.getElementById('review-placeholder');
+      if (!file) return;
+      if (reviewVideoUrl) URL.revokeObjectURL(reviewVideoUrl);
+      reviewVideoUrl = URL.createObjectURL(file);
+      player.src = reviewVideoUrl;
+      player.classList.remove('hidden');
+      placeholder.classList.add('hidden');
+      document.getElementById('review-status').textContent = `Status: Memutar "${file.name}"`;
+    });
+
+    document.getElementById('btn-review-revision').addEventListener('click', () => {
+      const note = document.getElementById('review-notes').value.trim();
+      const target = kanbanItems.find((x) => x.id === currentReviewItemId);
+      if (target) {
+        target.reviewNote = note || 'Perlu revisi hasil edit.';
+        saveKanban();
+      }
+      document.getElementById('review-status').textContent = 'Status: Catatan revisi disimpan dan dikirim ke editor.';
+      closeModal('modal-review');
+    });
+
+    document.getElementById('btn-review-approve').addEventListener('click', () => {
+      const target = kanbanItems.find((x) => x.id === currentReviewItemId);
+      if (target) {
+        target.stage = 'PENJADWALAN';
+        target.reviewNote = '';
+        saveKanban();
+      }
+      closeModal('modal-review');
+    });
+
+    function openUploadModal(item) {
+      currentUploadItemId = item.id;
+      document.getElementById('upload-title').value = item.title || '';
+      document.getElementById('upload-desc').value = item.hook || '';
+      document.getElementById('upload-file').value = '';
+      document.getElementById('upload-status').textContent = accessToken
+        ? 'Status: Siap upload. Pilih file video Anda.'
+        : 'Status: Belum login Google OAuth. Klik "Buka Dasbor YT" untuk login.';
+      openModal('modal-upload');
+    }
+
+    document.getElementById('btn-upload-login').addEventListener('click', () => {
+      closeModal('modal-upload');
+      openModal('modal-yt');
+    });
+
+    document.getElementById('btn-do-upload').addEventListener('click', async () => {
+      const statusEl = document.getElementById('upload-status');
+      const fileInput = document.getElementById('upload-file');
+      const title = document.getElementById('upload-title').value.trim();
+      const description = document.getElementById('upload-desc').value.trim();
+      const privacyStatus = document.getElementById('upload-privacy').value;
+      const file = fileInput.files?.[0];
+
+      if (!accessToken) {
+        statusEl.textContent = 'Status: Harap login Google OAuth di Dasbor YT terlebih dahulu.';
+        return;
+      }
+      if (!file) {
+        statusEl.textContent = 'Status: Pilih file video (.mp4 / .mov) terlebih dahulu.';
+        return;
+      }
+      if (!title) {
+        statusEl.textContent = 'Status: Judul video tidak boleh kosong.';
+        return;
+      }
+
+      statusEl.textContent = 'Status: Mengunggah video ke YouTube...';
+      try {
+        const metadata = {
+          snippet: { title, description },
+          status: { privacyStatus }
+        };
+        const form = new FormData();
+        form.append('metadata', new Blob([JSON.stringify(metadata)], { type: 'application/json' }));
+        form.append('video', file);
+
+        const res = await fetch(
+          'https://www.googleapis.com/upload/youtube/v3/videos?uploadType=multipart&part=snippet,status',
+          {
+            method: 'POST',
+            headers: { Authorization: `Bearer ${accessToken}` },
+            body: form
+          }
+        );
+        const data = await res.json();
+        if (!res.ok) {
+          statusEl.textContent = `Status: Gagal upload (${data.error?.message || res.status})`;
+          return;
+        }
+        const target = kanbanItems.find((x) => x.id === currentUploadItemId);
+        if (target) {
+          target.uploaded = true;
+          saveKanban();
+        }
+        statusEl.textContent = `Status: Berhasil terupload! Video ID: ${data.id}`;
+      } catch (err) {
+        statusEl.textContent = `Status: Kesalahan jaringan (${err.message})`;
+      }
+    });
 
     document.getElementById('btn-save-client').addEventListener('click', () => {
       const val = clientIdInput.value.trim();
-      localStorage.setItem(STORAGE_KEYS.clientId, val);
+      try {
+        localStorage.setItem(STORAGE_KEYS.clientId, val);
+      } catch {}
       ytStatus.textContent = val ? 'Status: Client ID tersimpan' : 'Status: Client ID kosong';
       tokenClient = null;
     });
@@ -499,7 +1128,7 @@
       }
       tokenClient = window.google.accounts.oauth2.initTokenClient({
         client_id: clientId,
-        scope: 'https://www.googleapis.com/auth/youtube.readonly',
+        scope: 'https://www.googleapis.com/auth/youtube.readonly https://www.googleapis.com/auth/youtube.upload',
         callback: (resp) => {
           if (resp.error) {
             ytStatus.textContent = `Status: Error OAuth (${resp.error})`;
@@ -549,6 +1178,88 @@
       ytStatus.textContent = 'Status: Menampilkan data demo';
     });
 
+    // --- Kelola Pengelola YT Studio ---
+    let studioManagers = [];
+    try {
+      const savedMgr = localStorage.getItem(STORAGE_KEYS.managers);
+      studioManagers = savedMgr ? JSON.parse(savedMgr) : [];
+    } catch {
+      studioManagers = [];
+    }
+
+    function saveManagers() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.managers, JSON.stringify(studioManagers));
+      } catch {}
+      renderManagers();
+    }
+
+    function renderManagers() {
+      const listEl = document.getElementById('mgr-list');
+      if (!listEl) return;
+      listEl.innerHTML = '';
+
+      if (studioManagers.length === 0) {
+        listEl.innerHTML = '<div class="text-[11px] text-slate-400 italic py-1">Belum ada pengelola yang ditambahkan.</div>';
+        return;
+      }
+
+      studioManagers.forEach((m, idx) => {
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between gap-2 rounded-lg bg-slate-900/80 border border-slate-700/80 px-2.5 py-1.5';
+        row.innerHTML = `
+          <div class="min-w-0">
+            <div class="text-[11px] font-medium text-white truncate">${escapeHtml(m.email)}</div>
+            <div class="text-[10px] text-sky-300">${escapeHtml(m.role)}</div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button data-copy-mgr="${escapeHtml(m.email)}" class="text-[10px] px-2 py-0.5 rounded bg-slate-700 hover:bg-slate-600 text-slate-100">Salin</button>
+            <button data-del-mgr="${idx}" class="text-[10px] px-1.5 py-0.5 rounded text-rose-400 hover:bg-rose-500/20">Hapus</button>
+          </div>
+        `;
+        listEl.appendChild(row);
+      });
+
+      listEl.querySelectorAll('[data-copy-mgr]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const email = btn.dataset.copyMgr;
+          const temp = document.createElement('input');
+          temp.value = email;
+          document.body.appendChild(temp);
+          temp.select();
+          document.execCommand('copy');
+          document.body.removeChild(temp);
+          btn.textContent = 'Tersalin';
+          setTimeout(() => { btn.textContent = 'Salin'; }, 1200);
+        });
+      });
+
+      listEl.querySelectorAll('[data-del-mgr]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          studioManagers.splice(Number(btn.dataset.delMgr), 1);
+          saveManagers();
+        });
+      });
+    }
+
+    document.getElementById('btn-add-mgr').addEventListener('click', () => {
+      const emailInput = document.getElementById('mgr-email-input');
+      const roleInput = document.getElementById('mgr-role-input');
+      const email = emailInput.value.trim();
+      if (!email || !email.includes('@')) {
+        ytStatus.textContent = 'Status: Masukkan alamat email yang valid.';
+        return;
+      }
+      if (studioManagers.some((m) => m.email.toLowerCase() === email.toLowerCase())) {
+        ytStatus.textContent = 'Status: Email sudah ada di daftar pengelola.';
+        return;
+      }
+      studioManagers.push({ email, role: roleInput.value });
+      emailInput.value = '';
+      saveManagers();
+      ytStatus.textContent = `Status: ${email} ditambahkan sebagai ${roleInput.value}.`;
+    });
+
     // --- Animation Loop ---
     const zoneIndicator = document.getElementById('zone-indicator');
     const clock = new THREE.Clock();
@@ -573,7 +1284,22 @@
         camera.position.z = Math.max(-17, Math.min(17, camera.position.z));
       }
 
-      // Detect active zone
+      const elapsed = clock.elapsedTime;
+      for (const npc of npcGroups) {
+        const d = npc.userData;
+        const t = elapsed * 2.2 + d.phase;
+        // Animasi duduk bekerja (mengetik di keyboard & fokus ke monitor)
+        npc.position.y = d.baseY + Math.sin(t * 0.8) * 0.015;
+        d.leftArmPivot.rotation.x = -1.1 + Math.sin(t * 4.5) * 0.14;
+        d.rightArmPivot.rotation.x = -1.1 + Math.cos(t * 4.5) * 0.14;
+        d.leftArmPivot.rotation.z = 0.14;
+        d.rightArmPivot.rotation.z = -0.14;
+        d.leftLegPivot.rotation.x = -Math.PI / 2;
+        d.rightLegPivot.rotation.x = -Math.PI / 2;
+        d.headPivot.rotation.y = Math.sin(t * 0.6) * 0.12;
+        d.headPivot.rotation.x = 0.12 + Math.sin(t * 0.9) * 0.04;
+      }
+
       const pos = cameraMode === 'orbit' ? controls.target : camera.position;
       let nearest = zones[0];
       let bestDist = Infinity;
@@ -581,7 +1307,7 @@
         const d = Math.hypot(pos.x - z.x, pos.z - z.z);
         if (d < bestDist) { bestDist = d; nearest = z; }
       }
-      zoneIndicator.textContent = `Zona: ${nearest.name.trim()}`;
+      zoneIndicator.textContent = `Zona: ${nearest.name}`;
 
       renderer.render(scene, camera);
     }
@@ -593,6 +1319,8 @@
     });
 
     renderKanban();
+    renderTeamModal();
+    renderManagers();
     animate();
   </script>
 </body>
